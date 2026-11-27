@@ -1,0 +1,9 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Доступ к данным CRM разрешён только вошедшим через Firebase Auth пользователям
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
