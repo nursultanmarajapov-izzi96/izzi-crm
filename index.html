@@ -55,7 +55,25 @@ a{color:#4f46e5;font-weight:600;text-decoration:none}
 <div class="g"><div><label>Ширина карниза (м)</label><input id="c-w" type="number" step=".1" value="3"></div><div><label>Высота (м)</label><input id="c-h" type="number" step=".05" value="2.6"></div></div>
 <label>Коэффициент сборки</label><select id="c-r"><option value="1.5">1.5 (лёгкая)</option><option value="2" selected>2.0 (стандарт)</option><option value="2.5">2.5 (пышная)</option><option value="3">3.0 (густая)</option></select>
 <div class="g"><div><label>Цена ткани/м (сом)</label><input id="c-p" type="number" value="850"></div><div><label>Пошив/м (сом)</label><input id="c-s" type="number" value="300"></div></div>
-<button class="btn" data-a="calcC">Рассчитать смету</button><div id="c-res" class="card res hide"></div></section>
+<button class="btn" data-a="calcC">Рассчитать смету</button><div id="c-res" class="card res hide"></div>
+<h3 style="margin-top:18px">➕ Доп. расчёты: припуски, полотна, раппорт, фурнитура</h3>
+<div class="g"><div><label>Припуск верх (см)</label><input id="x-top" type="number" value="2"></div><div><label>Припуск низ (см)</label><input id="x-bot" type="number" value="2"></div></div>
+<div class="g"><div><label>Припуск на бок (см)</label><input id="x-side" type="number" value="2"></div><div><label>Штор (створок)</label><input id="x-p" type="number" value="2"></div></div>
+<div class="g"><div><label>Ширина рулона (см)</label><select id="x-rp" style="margin-bottom:4px"><option value="">быстрый выбор</option><option>140</option><option>180</option><option>280</option><option>300</option><option>320</option></select><input id="x-r" type="number" value="280"></div><div><label>Раппорт (см, 0 = нет)</label><input id="x-rap" type="number" value="0"></div></div>
+<label>Как шьют ткань</label><select id="x-rot"><option value="0">по ширине рулона (обычно)</option><option value="1">с поворотом рулона</option></select>
+<label>Шаг крючков и колец (см)</label><input id="x-step" type="number" value="10">
+<label>Мои формулы: имя = выражение # подпись</label>
+<textarea id="x-f" rows="8" spellcheck="false" style="font-family:monospace;font-size:12px"></textarea>
+<p style="font-size:12px;color:#64748b;margin:0 0 8px">Переменные: ширина, высота (м), сборка, верх, низ, бок, штор, рулон, раппорт, шаг (см), поворот (0 или 1), а также имена из строк выше. Функции: ceil, floor, round, min, max, abs, rup(x, кратно), если(условие, да, нет), fit(a, b) (1, если a не больше b). Дроби через точку.</p>
+<div class="g"><button class="btn" data-a="calcX">Посчитать</button><button class="btn gr" data-a="rstF">Сбросить формулы</button></div>
+<div id="x-res" class="card res hide"></div>
+<h3 style="margin-top:18px">✏️ Эскиз окна</h3>
+<canvas id="sk" width="640" height="480" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;touch-action:none;background:#fff"></canvas>
+<div class="ph" style="align-items:center"><button class="btn sm gr" data-a="skMode" data-id="pen">✏️ Рисовать</button><button class="btn sm gr" data-a="skMode" data-id="text">🔤 Текст</button><button class="btn sm gr" data-a="skUndo">↩ Отмена</button><button class="btn sm gr" data-a="skClear">🗑 Очистить</button><button class="btn sm gr" data-a="skTpl">▭ Шаблон окна</button>
+<select id="sk-c" style="width:auto;margin:0"><option value="#111827">чёрный</option><option value="#dc2626">красный</option><option value="#2563eb">синий</option></select></div>
+<p id="sk-m" style="font-size:12px;color:#64748b;margin:0 0 6px">Режим: рисование. В режиме «Текст» нажмите на эскиз и введите размер.</p>
+<label>Фото замера как фон (необязательно)</label><input id="sk-bg" type="file" accept="image/*">
+<button class="btn ok" data-a="skAttach">📎 Прикрепить эскиз к новому заказу</button></section>
 
 <section class="tab" id="t-linen"><h2>🛏️ Постельное бельё</h2>
 <label>Ткань со склада</label><select id="l-f"></select>
@@ -82,7 +100,7 @@ a{color:#4f46e5;font-weight:600;text-decoration:none}
 
 <section class="tab" id="t-stock"><h2>📦 Мини-склад (<span id="st-n">0</span>)</h2>
 <input id="st-name" placeholder="Название ткани или фурнитуры *">
-<div class="g"><input id="st-qty" type="number" step=".1" placeholder="Остаток (м) *"><input id="st-price" type="number" placeholder="Цена/м (сом)"></div>
+<div class="g"><input id="st-qty" type="number" step=".1" placeholder="Остаток (м) *"><input id="st-price" type="number" placeholder="Цена/м (сом)"></div><input id="st-roll" type="number" placeholder="Ширина рулона, см (например 280)"><select id="st-rot"><option value="0">Шьют по ширине рулона</option><option value="1">Шьют с поворотом рулона</option></select>
 <select id="st-sup"></select><button class="btn" data-a="addSt">Добавить на склад</button><div id="st-list"></div>
 <h2 style="margin-top:24px">🏭 Поставщики (<span id="sp-n">0</span>)</h2>
 <input id="sp-name" placeholder="Имя / рынок (Дордой, Мадина) *"><input id="sp-phone" type="tel" placeholder="Телефон / WhatsApp"><input id="sp-spec" placeholder="Специализация">
@@ -121,17 +139,18 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const v=i=>$('#'+i).value.trim(),n=i=>parseFloat($('#'+i).value)||0;
 const tel=p=>String(p||'').replace(/[^0-9+]/g,'');
-const w=p=>(p.catch(x=>alert('Не сохранено: '+x.code)),p);
+const w=async p=>{try{return await p}catch(x){console.error('Firestore operation failed:',x);throw x}};
 const DEF='Мини-склад (Свой склад)',ST=['Замер / Расчет','В пошиве','Готов к сдаче','Завершен'];
 const S={orders:[],clients:[],stock:[],suppliers:[]},P={o:[],f:[],s:[]},PV={o:'o-ph',f:'f-ph',s:'s-ph'},cache={};
 let unsubs=[],me='',last={d:'',s:0};
-const add=(c,d)=>w(addDoc(collection(fs,c),{...d,ts:Date.now()}));
+const add=async(c,d)=>w(addDoc(collection(fs,c),{...d,ts:Date.now()}));
 
 // ---------- фото: сжатие, миниатюра внутри записи, полный снимок отдельно ----------
 const shrink=(f,max,q)=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);r(c.toDataURL('image/jpeg',q))};i.src=URL.createObjectURL(f)});
 async function addPhotos(k,files){for(const f of files)P[k].push({id:crypto.randomUUID(),t:await shrink(f,120,.5),full:await shrink(f,900,.6)});previews(k)}
 const previews=k=>$('#'+PV[k]).innerHTML=P[k].map((p,i)=>`<span style="position:relative"><img src="${p.t}"><button class="x" style="position:absolute;top:-6px;right:-4px;background:#fff;border-radius:50%" data-a="rmph" data-id="${k}:${i}">×</button></span>`).join('');
-const up=k=>{const r=P[k].map(p=>{w(setDoc(doc(fs,'photos',p.id),{full:p.full}));return{id:p.id,t:p.t}});P[k]=[];previews(k);return r};
+const up=async k=>{const r=P[k].map(p=>({id:p.id,t:p.t}));await Promise.all(P[k].map(p=>w(setDoc(doc(fs,'photos',p.id),{full:p.full}))));return r};
+const clearPhotos=k=>{P[k]=[];previews(k)};
 const imgs=a=>(a||[]).map(p=>`<img src="${e(p.t)}" data-a="zoom" data-id="${e(p.id)}">`).join('');
 async function zoom(id,t){const z=$('#zoom');z.firstElementChild.src=t;z.style.display='flex';try{cache[id]??=(await getDoc(doc(fs,'photos',id))).data()?.full;if(cache[id])z.firstElementChild.src=cache[id]}catch{}}
 
@@ -147,7 +166,7 @@ function render(){
  $('#o-list').innerHTML=S.orders.map(o=>`<div class="card"><div class="row"><div><small>${e(o.date)}</small><br><b>${e(o.client)}</b></div><button class="x" data-a="del" data-c="orders" data-id="${o.id}">✕</button></div>${o.phone?`<a href="tel:${tel(o.phone)}">📞 ${e(o.phone)}</a><br>`:''}${o.address?`📍 ${e(o.address)}<br>`:''}🏭 ${e(o.supplier)}<div>${e(o.details)||'Без описания'}</div><div class="ph">${imgs(o.photos)}</div><div class="ph">${imgs(o.finalPhotos)}</div><div class="row"><div><b>Сумма: ${e(o.sum)} сом</b><br>Остаток: ${e(o.sum-o.prepay)} сом</div><select style="width:auto" data-a="status" data-id="${o.id}">${ST.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div></div>`).join('')||'<p>Пока нет заказов.</p>';
  const q=v('cl-q').toLowerCase();
  $('#cl-list').innerHTML=S.clients.filter(c=>(c.name+c.phone).toLowerCase().includes(q)).map(c=>`<div class="card"><div class="row"><b>${e(c.name)}</b><button class="x" data-a="del" data-c="clients" data-id="${c.id}">✕</button></div><a href="tel:${tel(c.phone)}">📞 ${e(c.phone)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/${tel(c.phone).replace('+','')}">💬 WhatsApp</a>${c.address?`<br>📍 ${e(c.address)}`:''}${c.note?`<br>${e(c.note)}`:''}</div>`).join('')||'<p>Контактов нет.</p>';
- $('#st-list').innerHTML=S.stock.map(i=>`<div class="card row"><div><b>${e(i.name)}</b><br>${e(i.price)} сом/м, ${e(i.supplier)}<br><b>Остаток: ${e(+(+i.qty).toFixed(2))} м</b></div><div><button class="btn sm gr" data-a="adj" data-d="-1" data-id="${i.id}">−1 м</button> <button class="btn sm gr" data-a="adj" data-d="1" data-id="${i.id}">+1 м</button> <button class="x" data-a="del" data-c="stock" data-id="${i.id}">✕</button></div></div>`).join('')||'<p>На складе пусто.</p>';
+ $('#st-list').innerHTML=S.stock.map(i=>`<div class="card row"><div><b>${e(i.name)}</b><br>${e(i.price)} сом/м, ${e(i.supplier)}${i.roll?', рулон '+e(i.roll)+' см':''}${i.rot?', с поворотом':''}<br><b>Остаток: ${e(+(+i.qty).toFixed(2))} м</b></div><div><button class="btn sm gr" data-a="adj" data-d="-1" data-id="${i.id}">−1 м</button> <button class="btn sm gr" data-a="adj" data-d="1" data-id="${i.id}">+1 м</button> <button class="x" data-a="del" data-c="stock" data-id="${i.id}">✕</button></div></div>`).join('')||'<p>На складе пусто.</p>';
  $('#sp-list').innerHTML=S.suppliers.map(s=>`<div class="card"><div class="row"><b>🏭 ${e(s.name)}</b><button class="x" data-a="del" data-c="suppliers" data-id="${s.id}">✕</button></div>${e(s.spec)}${s.phone?`<br><a href="tel:${tel(s.phone)}">📞 ${e(s.phone)}</a>`:''}<div class="ph">${imgs(s.photos)}</div></div>`).join('');
 }
 const net=()=>$('#st').textContent=`${me} · ${navigator.onLine?'🟢 синхронизация':'🟠 офлайн, данные отправятся при появлении сети'}`;
@@ -164,34 +183,103 @@ const A={
  calcL:()=>{const o=$('#l-t'),mp=+o.value,q=Math.max(1,n('l-q')),t=(mp*n('l-p')+400)*q,nm=S.stock.find(x=>x.id===v('l-f'))?.name;
   last={d:`КПБ ${o.selectedOptions[0].text} × ${q}${nm?` (${nm})`:''}, расход ${mp*q} м`,s:Math.round(t)};
   const r=$('#l-res');r.innerHTML=`<b>Расход ткани: ${mp*q} м</b><br>Пошив: 400 сом за комплект<br><b>Итого: ${Math.round(t)} сом</b><br><br><button class="btn sm gr" data-a="toOrder">➕ Оформить как заказ</button>`;r.classList.remove('hide')},
- toOrder:()=>{A.tab('orders');$('#o-d').value=last.d;$('#o-sum').value=last.s},
- addOrder:()=>{const c=v('o-c'),ph=v('o-p'),sum=n('o-sum');if(!c||!sum)return alert('Укажите имя клиента и сумму заказа!');
-  if(ph&&!S.clients.some(x=>x.phone===ph))add('clients',{name:c,phone:ph,address:v('o-a'),note:'Из заказа'});
-  add('orders',{date:new Date().toLocaleDateString('ru-RU'),client:c,phone:ph,address:v('o-a'),supplier:v('o-sup'),details:v('o-d'),sum,prepay:n('o-pre'),status:v('o-st'),photos:up('o'),finalPhotos:up('f')});
+ toOrder:()=>{A.tab('orders');$('#o-d').value=last.d+(last.x?(last.d?' | ':'')+last.x:'');$('#o-sum').value=last.s},
+ addOrder:async()=>{const c=v('o-c'),ph=v('o-p'),sum=n('o-sum');if(!c||!sum)return alert('Укажите имя клиента и сумму заказа!');
+  if(ph&&!S.clients.some(x=>x.phone===ph))await add('clients',{name:c,phone:ph,address:v('o-a'),note:'Из заказа'});
+  const photos=await up('o'),finalPhotos=await up('f');
+  await add('orders',{date:new Date().toLocaleDateString('ru-RU'),client:c,phone:ph,address:v('o-a'),supplier:v('o-sup'),details:v('o-d'),sum,prepay:n('o-pre'),status:v('o-st'),photos,finalPhotos});
+  clearPhotos('o');clearPhotos('f');
   ['o-c','o-p','o-a','o-d','o-sum','o-pre'].forEach(i=>$('#'+i).value='')},
- addCl:()=>{if(!v('cl-c')||!v('cl-p'))return alert('Укажите имя и телефон!');
-  add('clients',{name:v('cl-c'),phone:v('cl-p'),address:v('cl-a'),note:v('cl-note')});['cl-c','cl-p','cl-a','cl-note'].forEach(i=>$('#'+i).value='')},
- addSt:()=>{if(!v('st-name')||n('st-qty')<=0)return alert('Укажите название и остаток!');
-  add('stock',{name:v('st-name'),qty:n('st-qty'),price:n('st-price'),supplier:v('st-sup')});['st-name','st-qty','st-price'].forEach(i=>$('#'+i).value='')},
- addSp:()=>{if(!v('sp-name'))return alert('Введите имя поставщика!');
-  add('suppliers',{name:v('sp-name'),phone:v('sp-phone'),spec:v('sp-spec'),photos:up('s')});['sp-name','sp-phone','sp-spec'].forEach(i=>$('#'+i).value='')},
- adj:(id,b)=>w(updateDoc(doc(fs,'stock',id),{qty:increment(+b.dataset.d)})),
- del:(id,b)=>{if(!confirm('Удалить?'))return;const c=b.dataset.c,r=S[c].find(x=>x.id===id);
-  [...(r?.photos||[]),...(r?.finalPhotos||[])].forEach(p=>w(deleteDoc(doc(fs,'photos',p.id))));w(deleteDoc(doc(fs,c,id)))}
+ addCl:async()=>{if(!v('cl-c')||!v('cl-p'))return alert('Укажите имя и телефон!');
+  await add('clients',{name:v('cl-c'),phone:v('cl-p'),address:v('cl-a'),note:v('cl-note')});['cl-c','cl-p','cl-a','cl-note'].forEach(i=>$('#'+i).value='')},
+ addSt:async()=>{if(!v('st-name')||n('st-qty')<=0)return alert('Укажите название и остаток!');
+  await add('stock',{name:v('st-name'),qty:n('st-qty'),price:n('st-price'),roll:n('st-roll'),rot:+v('st-rot'),supplier:v('st-sup')});['st-name','st-qty','st-price','st-roll'].forEach(i=>$('#'+i).value='')},
+ addSp:async()=>{if(!v('sp-name'))return alert('Введите имя поставщика!');
+  const photos=await up('s');
+  await add('suppliers',{name:v('sp-name'),phone:v('sp-phone'),spec:v('sp-spec'),photos});
+  clearPhotos('s');['sp-name','sp-phone','sp-spec'].forEach(i=>$('#'+i).value='')},
+ adj:async(id,b)=>w(updateDoc(doc(fs,'stock',id),{qty:increment(+b.dataset.d)})),
+ del:async(id,b)=>{if(!confirm('Удалить?'))return;const c=b.dataset.c,r=S[c].find(x=>x.id===id);
+  await Promise.all([...(r?.photos||[]),...(r?.finalPhotos||[])].map(p=>w(deleteDoc(doc(fs,'photos',p.id)))));
+  await w(deleteDoc(doc(fs,c,id)))}
 };
-document.addEventListener('click',x=>{const b=x.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b.dataset.id,b)});
-document.addEventListener('change',x=>{const t=x.target;if(t.dataset.a==='status')w(updateDoc(doc(fs,'orders',t.dataset.id),{status:t.value}))});
+
+// ---------- доп. расчёты: безопасный разбор формул (без eval) ----------
+const FN={ceil:Math.ceil,floor:Math.floor,round:Math.round,min:Math.min,max:Math.max,abs:Math.abs,rup:(x,m)=>m>0?Math.ceil(x/m-1e-9)*m:x,'если':(c,a,b)=>c?a:b,'if':(c,a,b)=>c?a:b,fit:(a,b)=>a<=b+1e-9?1:0};
+function calc(src,env){const tk=src.match(/[\p{L}_][\p{L}\p{N}_]*|\d+\.?\d*|[-+*\/^(),]/gu)||[];let i=0;
+ const nx=()=>tk[i++],pk=()=>tk[i];
+ const ex=()=>{let a=tm();while(pk()==='+'||pk()==='-'){const o=nx(),b=tm();a=o==='+'?a+b:a-b}return a};
+ const tm=()=>{let a=pw();while(pk()==='*'||pk()==='/'){const o=nx(),b=pw();a=o==='*'?a*b:a/b}return a};
+ const pw=()=>{const a=un();if(pk()==='^'){nx();return Math.pow(a,pw())}return a};
+ const un=()=>{if(pk()==='-'){nx();return -un()}if(pk()==='+'){nx();return un()}return at()};
+ const at=()=>{const t=nx();if(t===undefined)throw Error('формула оборвана');
+  if(/^\d/.test(t))return parseFloat(t);
+  if(t==='('){const a=ex();if(nx()!==')')throw Error('не хватает )');return a}
+  const l=t.toLowerCase();
+  if(pk()==='('){nx();const a=[];if(pk()!==')'){a.push(ex());while(pk()===','){nx();a.push(ex())}}if(nx()!==')')throw Error('не хватает )');if(!Object.hasOwn(FN,l))throw Error('нет функции '+t);return FN[l](...a)}
+  if(!Object.hasOwn(env,l))throw Error('неизвестное имя: '+t);return env[l]};
+ const r=ex();if(i<tk.length)throw Error('лишнее: '+tk[i]);if(!isFinite(r))throw Error('результат не число');return r}
+const FD=`высота_с_припуском = высота*100+верх+низ   # см
+ширина_общая = ширина*сборка*100+2*бок*штор   # см
+проверка_поворота = если(поворот, fit(высота_с_припуском, рулон), 1)   # 1 = можно, 0 = высота не помещается в рулон
+длина_реза = если(поворот, rup(ширина_общая/штор, раппорт), rup(высота_с_припуском, раппорт))   # см на одно полотно
+полотен = если(поворот, штор, ceil(ширина_общая/рулон))   # шт
+ткани_м = полотен*длина_реза/100   # м
+тесьма_м = ширина_общая/100   # м
+крючков = ceil(ширина*100/шаг)+штор   # шт`;
+const XP=['x-top','x-bot','x-side','x-p','x-r','x-rap','x-step','x-rot'];
+try{const xp=JSON.parse(localStorage.getItem('izzi_xp')||'null');if(xp)XP.forEach((id,k)=>{if(xp[k]!=null)$('#'+id).value=xp[k]})}catch{}
+$('#x-rp').onchange=()=>{if($('#x-rp').value)$('#x-r').value=$('#x-rp').value};
+$('#x-f').value=(()=>{try{return localStorage.getItem('izzi_f2')}catch{return null}})()||FD;
+Object.assign(A,{
+ calcX:()=>{const env=Object.assign(Object.create(null),{ширина:n('c-w'),высота:n('c-h'),сборка:n('c-r'),верх:n('x-top'),низ:n('x-bot'),бок:n('x-side'),штор:n('x-p'),рулон:n('x-r'),раппорт:n('x-rap'),шаг:n('x-step'),поворот:+$('#x-rot').value}),out=[],t=$('#x-f').value;
+  try{localStorage.setItem('izzi_f2',t);localStorage.setItem('izzi_xp',JSON.stringify(XP.map(i=>$('#'+i).value)))}catch{}
+  for(const raw of t.split('\n')){const[code,note]=raw.split('#');if(!code.trim())continue;
+   const m=code.match(/^\s*([\p{L}_][\p{L}\p{N}_]*)\s*=(.+)$/u);if(!m){out.push({k:'строка',e:'нужен вид имя = выражение: '+code.trim()});continue}
+   try{const val=calc(m[2],env);env[m[1].toLowerCase()]=val;out.push({k:m[1],v:+val.toFixed(2),u:(note||'').trim()})}catch(er){out.push({k:m[1],e:er.message})}}
+  $('#x-res').innerHTML=out.map(o=>o.e?`<div style="color:#e11d48">${e(o.k)}: ${e(o.e)}</div>`:`<div>${e(o.k)} = <b>${o.v}</b> ${e(o.u)}</div>`).join('')+'<br><button class="btn sm gr" data-a="toOrder">➕ Оформить как заказ</button>';
+  last.x=out.filter(o=>!o.e).map(o=>`${o.k}=${o.v}${o.u?' '+o.u:''}`).join('; ');$('#x-res').classList.remove('hide')},
+ rstF:()=>{$('#x-f').value=FD;A.calcX()}
+});
+
+// ---------- эскиз ----------
+const cv=$('#sk'),cx=cv.getContext('2d');let hist=[],pen=false,mode='pen',lp=null;
+const skWhite=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height)};skWhite();
+const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
+const snap=()=>{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>20)hist.shift()};
+cv.onpointerdown=ev=>{const p=pt(ev);
+ if(mode==='text'){const t=prompt('Текст (например, 3.0 м)');if(t){snap();cx.fillStyle=$('#sk-c').value;cx.font='bold 26px sans-serif';cx.fillText(t,p[0],p[1])}return}
+ snap();pen=true;lp=p;cv.setPointerCapture(ev.pointerId)};
+cv.onpointermove=ev=>{if(!pen)return;const p=pt(ev);cx.strokeStyle=$('#sk-c').value;cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(lp[0],lp[1]);cx.lineTo(p[0],p[1]);cx.stroke();lp=p};
+cv.onpointerup=cv.onpointercancel=()=>{pen=false};
+$('#sk-bg').onchange=x=>{const f=x.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{snap();skWhite();const k=Math.min(cv.width/i.width,cv.height/i.height);cx.drawImage(i,0,0,i.width*k,i.height*k);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f);x.target.value=''};
+Object.assign(A,{
+ skMode:id=>{mode=id;$('#sk-m').textContent=id==='text'?'Режим: текст. Нажмите на эскиз и введите размер.':'Режим: рисование. Проведите пальцем или мышью.'},
+ skUndo:()=>{const h=hist.pop();if(h)cx.putImageData(h,0,0)},
+ skClear:()=>{if(confirm('Очистить эскиз?')){snap();skWhite()}},
+ skTpl:()=>{snap();cx.strokeStyle='#334155';cx.lineWidth=4;cx.strokeRect(120,70,400,340);cx.lineWidth=2;cx.beginPath();cx.moveTo(120,45);cx.lineTo(520,45);cx.moveTo(95,70);cx.lineTo(95,410);cx.stroke();
+  cx.fillStyle='#4f46e5';cx.font='bold 24px sans-serif';cx.fillText(n('c-w')+' м (карниз)',250,35);cx.save();cx.translate(75,300);cx.rotate(-Math.PI/2);cx.fillText(n('c-h')+' м',0,0);cx.restore()},
+ skAttach:()=>{const t=document.createElement('canvas');t.width=120;t.height=90;t.getContext('2d').drawImage(cv,0,0,120,90);
+  P.o.push({id:crypto.randomUUID(),t:t.toDataURL('image/jpeg',.5),full:cv.toDataURL('image/jpeg',.7)});previews('o');
+  alert('Эскиз прикреплён. Откройте вкладку «Заказы», заполните данные и сохраните заказ.')}
+});
+document.addEventListener('click',async x=>{const b=x.target.closest('[data-a]');if(!b||!A[b.dataset.a]||b.dataset.busy==='1')return;
+ const wasDisabled=b.disabled;b.dataset.busy='1';if(b.tagName==='BUTTON')b.disabled=true;
+ try{await A[b.dataset.a](b.dataset.id,b)}
+ catch(err){console.error('IZZI CRM action failed:',err);alert('Операция не выполнена. Введённые данные и выбранные фото сохранены в форме — проверьте интернет и права доступа, затем повторите попытку.')}
+ finally{delete b.dataset.busy;if(b.tagName==='BUTTON')b.disabled=wasDisabled}});
+document.addEventListener('change',async x=>{const t=x.target;if(t.dataset.a==='status')try{await w(updateDoc(doc(fs,'orders',t.dataset.id),{status:t.value}))}catch(err){console.error('IZZI CRM status update failed:',err)}});
 $('#zoom').onclick=()=>$('#zoom').style.display='none';
 $('#o-st').innerHTML=ST.map(s=>`<option>${s}</option>`).join('');
 [['o-fi','o'],['f-fi','f'],['s-fi','s']].forEach(([i,k])=>$('#'+i).onchange=async x=>{await addPhotos(k,x.target.files);x.target.value=''});
-const fillP=p=>{const i=S.stock.find(x=>x.id===v(p+'-f'));if(i&&i.price)$('#'+p+'-p').value=i.price};
+const fillP=p=>{const i=S.stock.find(x=>x.id===v(p+'-f'));if(i&&i.price)$('#'+p+'-p').value=i.price;if(p==='c'&&i){if(i.roll)$('#x-r').value=i.roll;$('#x-rot').value=i.rot?1:0}};
 $('#c-f').onchange=()=>fillP('c');$('#l-f').onchange=()=>fillP('l');
 $('#o-cl').onchange=()=>{const c=S.clients.find(x=>x.id===v('o-cl'));if(c){$('#o-c').value=c.name;$('#o-p').value=c.phone;$('#o-a').value=c.address||''}};
 $('#cl-q').oninput=render;
 addEventListener('online',net);addEventListener('offline',net);
 
 // ---------- вход и синхронизация ----------
-$('#lf').onsubmit=async x=>{x.preventDefault();$('#err').textContent='';try{await signInWithEmailAndPassword(auth,v('em'),$('#pw').value)}catch{$('#err').textContent='Неверный e-mail или пароль'}};
+$('#lf').onsubmit=async x=>{x.preventDefault();$('#err').textContent='';try{await signInWithEmailAndPassword(auth,v('em'),$('#pw').value)}catch(x){const c=x?.code||'',m=x?.message||'';$('#err').textContent=(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Неверный e-mail или пароль':c==='auth/network-request-failed'?'Нет связи с интернетом':c==='auth/too-many-requests'?'Слишком много попыток. Подождите несколько минут':c==='auth/operation-not-allowed'?'Вход по паролю выключен в Firebase':/referer|api-key|blocked/.test(c+m)?'Ключ Firebase не принимает запросы с этого адреса':'Ошибка входа')+' ['+(c||m.slice(0,80))+']'}};
 onAuthStateChanged(auth,u=>{
  $('#boot').classList.add('hide');
  $('#login').classList.toggle('hide',!!u);$('#app').classList.toggle('hide',!u);
