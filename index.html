@@ -63,9 +63,9 @@ a{color:#4f46e5;font-weight:600;text-decoration:none}
 <label>Как шьют ткань</label><select id="x-rot"><option value="0">по ширине рулона (обычно)</option><option value="1">с поворотом рулона</option></select>
 <label>Шаг крючков и колец (см)</label><input id="x-step" type="number" value="10">
 <label id="custom-formulas-label" class="hide">Мои формулы: имя = выражение # подпись</label>
-<textarea id="x-f" rows="8" spellcheck="false" style="font-family:monospace;font-size:12px"></textarea>
-<p style="font-size:12px;color:#64748b;margin:0 0 8px">Переменные: ширина, высота (м), сборка, верх, низ, бок, штор, рулон, раппорт, шаг (см), поворот (0 или 1), а также имена из строк выше. Функции: ceil, floor, round, min, max, abs, rup(x, кратно), если(условие, да, нет), fit(a, b) (1, если a не больше b). Дроби через точку.</p>
-<div class="g"><button class="btn" data-a="calcX">Посчитать</button><button class="btn gr" data-a="rstF">Сбросить формулы</button></div>
+<textarea id="x-f" class="hide" rows="8" spellcheck="false" style="font-family:monospace;font-size:12px"></textarea>
+<p id="custom-formulas-help" class="hide" style="font-size:12px;color:#64748b;margin:0 0 8px">Переменные: ширина, высота (м), сборка, верх, низ, бок, штор, рулон, раппорт, шаг (см), поворот (0 или 1), а также имена из строк выше. Функции: ceil, floor, round, min, max, abs, rup(x, кратно), если(условие, да, нет), fit(a, b) (1, если a не больше b). Дроби через точку.</p>
+<div class="g"><button class="btn" data-a="calcX">Посчитать</button><button id="custom-formulas-reset" class="btn gr hide" data-a="rstF">Сбросить формулы</button></div>
 <div id="x-res" class="card res hide"></div>
 </section>
 
@@ -255,7 +255,8 @@ addEventListener('online',net);addEventListener('offline',net);
 $('#lf').onsubmit=async x=>{x.preventDefault();$('#err').textContent='';try{await signInWithEmailAndPassword(auth,v('em'),$('#pw').value)}catch(x){const c=x?.code||'',m=x?.message||'';$('#err').textContent=(/invalid-credential|wrong-password|user-not-found|invalid-email/.test(c)?'Неверный e-mail или пароль':c==='auth/network-request-failed'?'Нет связи с интернетом':c==='auth/too-many-requests'?'Слишком много попыток. Подождите несколько минут':c==='auth/operation-not-allowed'?'Вход по паролю выключен в Firebase':/referer|api-key|blocked/.test(c+m)?'Ключ Firebase не принимает запросы с этого адреса':'Ошибка входа')+' ['+(c||m.slice(0,80))+']'}};
 onAuthStateChanged(auth,u=>{
  // Показываем подсказку по пользовательским формулам только разработчику.
- $('#custom-formulas-label').classList.toggle('hide',u?.uid!=='Mj9OVTy7Tebu4jOOWWoufL9ppYJ3');
+ const isDeveloper=u?.uid==='Mj9OVTy7Tebu4jOOWWoufL9ppYJ3';
+ ['custom-formulas-label','x-f','custom-formulas-help','custom-formulas-reset'].forEach(id=>$('#'+id).classList.toggle('hide',!isDeveloper));
  $('#boot').classList.add('hide');
  $('#login').classList.toggle('hide',!!u);$('#app').classList.toggle('hide',!u);
  unsubs.forEach(f=>f());unsubs=[];
