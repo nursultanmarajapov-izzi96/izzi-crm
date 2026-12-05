@@ -67,13 +67,7 @@ a{color:#4f46e5;font-weight:600;text-decoration:none}
 <p style="font-size:12px;color:#64748b;margin:0 0 8px">Переменные: ширина, высота (м), сборка, верх, низ, бок, штор, рулон, раппорт, шаг (см), поворот (0 или 1), а также имена из строк выше. Функции: ceil, floor, round, min, max, abs, rup(x, кратно), если(условие, да, нет), fit(a, b) (1, если a не больше b). Дроби через точку.</p>
 <div class="g"><button class="btn" data-a="calcX">Посчитать</button><button class="btn gr" data-a="rstF">Сбросить формулы</button></div>
 <div id="x-res" class="card res hide"></div>
-<h3 style="margin-top:18px">✏️ Эскиз окна</h3>
-<canvas id="sk" width="640" height="480" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;touch-action:none;background:#fff"></canvas>
-<div class="ph" style="align-items:center"><button class="btn sm gr" data-a="skMode" data-id="pen">✏️ Рисовать</button><button class="btn sm gr" data-a="skMode" data-id="text">🔤 Текст</button><button class="btn sm gr" data-a="skUndo">↩ Отмена</button><button class="btn sm gr" data-a="skClear">🗑 Очистить</button><button class="btn sm gr" data-a="skTpl">▭ Шаблон окна</button>
-<select id="sk-c" style="width:auto;margin:0"><option value="#111827">чёрный</option><option value="#dc2626">красный</option><option value="#2563eb">синий</option></select></div>
-<p id="sk-m" style="font-size:12px;color:#64748b;margin:0 0 6px">Режим: рисование. В режиме «Текст» нажмите на эскиз и введите размер.</p>
-<label>Фото замера как фон (необязательно)</label><input id="sk-bg" type="file" accept="image/*">
-<button class="btn ok" data-a="skAttach">📎 Прикрепить эскиз к новому заказу</button></section>
+</section>
 
 <section class="tab" id="t-linen"><h2>🛏️ Постельное бельё</h2>
 <label>Ткань со склада</label><select id="l-f"></select>
@@ -86,7 +80,7 @@ a{color:#4f46e5;font-weight:600;text-decoration:none}
 <input id="o-c" placeholder="Имя клиента / название отеля *"><input id="o-p" type="tel" placeholder="Телефон (+996 555 123456)"><input id="o-a" placeholder="Адрес / объект">
 <label>Поставщик материала</label><select id="o-sup"></select>
 <textarea id="o-d" rows="2" placeholder="Детали заказа (размеры, ткань)"></textarea>
-<label>📸 Фото к заказу (замеры, эскиз)</label><input id="o-fi" type="file" accept="image/*" multiple><div class="ph" id="o-ph"></div>
+<label>📸 Фото к заказу (замеры и материалы)</label><input id="o-fi" type="file" accept="image/*" multiple><div class="ph" id="o-ph"></div>
 <label>✨ Фото готового результата</label><input id="f-fi" type="file" accept="image/*" multiple><div class="ph" id="f-ph"></div>
 <div class="g"><div><label>Сумма (сом) *</label><input id="o-sum" type="number"></div><div><label>Предоплата (сом)</label><input id="o-pre" type="number"></div></div>
 <label>Статус</label><select id="o-st"></select>
@@ -242,27 +236,6 @@ Object.assign(A,{
  rstF:()=>{$('#x-f').value=FD;A.calcX()}
 });
 
-// ---------- эскиз ----------
-const cv=$('#sk'),cx=cv.getContext('2d');let hist=[],pen=false,mode='pen',lp=null;
-const skWhite=()=>{cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height)};skWhite();
-const pt=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]};
-const snap=()=>{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>20)hist.shift()};
-cv.onpointerdown=ev=>{const p=pt(ev);
- if(mode==='text'){const t=prompt('Текст (например, 3.0 м)');if(t){snap();cx.fillStyle=$('#sk-c').value;cx.font='bold 26px sans-serif';cx.fillText(t,p[0],p[1])}return}
- snap();pen=true;lp=p;cv.setPointerCapture(ev.pointerId)};
-cv.onpointermove=ev=>{if(!pen)return;const p=pt(ev);cx.strokeStyle=$('#sk-c').value;cx.lineWidth=3;cx.lineCap='round';cx.beginPath();cx.moveTo(lp[0],lp[1]);cx.lineTo(p[0],p[1]);cx.stroke();lp=p};
-cv.onpointerup=cv.onpointercancel=()=>{pen=false};
-$('#sk-bg').onchange=x=>{const f=x.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{snap();skWhite();const k=Math.min(cv.width/i.width,cv.height/i.height);cx.drawImage(i,0,0,i.width*k,i.height*k);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(f);x.target.value=''};
-Object.assign(A,{
- skMode:id=>{mode=id;$('#sk-m').textContent=id==='text'?'Режим: текст. Нажмите на эскиз и введите размер.':'Режим: рисование. Проведите пальцем или мышью.'},
- skUndo:()=>{const h=hist.pop();if(h)cx.putImageData(h,0,0)},
- skClear:()=>{if(confirm('Очистить эскиз?')){snap();skWhite()}},
- skTpl:()=>{snap();cx.strokeStyle='#334155';cx.lineWidth=4;cx.strokeRect(120,70,400,340);cx.lineWidth=2;cx.beginPath();cx.moveTo(120,45);cx.lineTo(520,45);cx.moveTo(95,70);cx.lineTo(95,410);cx.stroke();
-  cx.fillStyle='#4f46e5';cx.font='bold 24px sans-serif';cx.fillText(n('c-w')+' м (карниз)',250,35);cx.save();cx.translate(75,300);cx.rotate(-Math.PI/2);cx.fillText(n('c-h')+' м',0,0);cx.restore()},
- skAttach:()=>{const t=document.createElement('canvas');t.width=120;t.height=90;t.getContext('2d').drawImage(cv,0,0,120,90);
-  P.o.push({id:crypto.randomUUID(),t:t.toDataURL('image/jpeg',.5),full:cv.toDataURL('image/jpeg',.7)});previews('o');
-  alert('Эскиз прикреплён. Откройте вкладку «Заказы», заполните данные и сохраните заказ.')}
-});
 document.addEventListener('click',async x=>{const b=x.target.closest('[data-a]');if(!b||!A[b.dataset.a]||b.dataset.busy==='1')return;
  const wasDisabled=b.disabled;b.dataset.busy='1';if(b.tagName==='BUTTON')b.disabled=true;
  try{await A[b.dataset.a](b.dataset.id,b)}
