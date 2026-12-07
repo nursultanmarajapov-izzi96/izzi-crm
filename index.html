@@ -105,6 +105,7 @@ main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env
 @supports selector(:has(*)){
  @media(max-width:1023px){
   main:has(:is(input,select,textarea):focus) nav{display:none}
+  body:has(main :is(input,select,textarea):focus){padding-bottom:16px}
  }
 }
 </style></head><body>
